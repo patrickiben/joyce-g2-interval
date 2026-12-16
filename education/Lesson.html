@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>A family of G₂ structures | Patrick Iben</title>
+<style>
+:root{color-scheme:dark;--gold:#ffcf78;--aqua:#82e8e0;--white:#f8fbff;--soft:#ccdeef;--sky:#92cfff;--edge:#59708a;--red:#ffaca3}
+*{box-sizing:border-box}
+body{margin:0;background:#111d30;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#stage{background:radial-gradient(#739ac536 1px,transparent 1px) 0 0/24px 24px,radial-gradient(circle at 77% 56%,#213f5a,#16243e 57%,#111d30);width:1536px;height:864px;margin:auto;padding:47px 84px 52px;display:grid;grid-template-rows:54px 1fr 42px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:23px;font-weight:480;color:#d0e0ef}
+strong{font-weight:660;letter-spacing:.085em;text-transform:uppercase;color:var(--gold)}
+nav,.actions{display:flex;gap:14px}
+button{background:none;font:inherit;font-size:23px;font-weight:570;line-height:1.25;color:var(--soft);cursor:pointer;border:1.6px solid var(--edge);padding:11px 22px;border-radius:9px}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:9px 14px}
+button:hover{background:#2d4b68;color:var(--white)}
+button[aria-pressed=true]{background:var(--aqua);color:#10233b;border-color:var(--aqua)}
+nav button[aria-pressed=true]{background:none;color:var(--aqua);border-bottom-color:var(--aqua)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:5px}
+button:disabled{opacity:.47;cursor:default;background:none}
+main{display:grid}
+section{display:grid;grid-template-columns:648px 680px;gap:40px;align-items:center}
+[hidden]{display:none!important}
+h1{font-size:76px;font-weight:730;letter-spacing:-.044em;word-spacing:.03em;line-height:1.035;margin:0}
+p{font-size:31px;font-weight:450;line-height:1.36;color:var(--soft);margin:27px 0 0;max-width:620px;letter-spacing:-.014em}
+.math{font-family:Georgia,"Times New Roman",serif;font-size:1.1em;color:var(--gold);white-space:nowrap}
+em{font-style:normal;color:var(--aqua)}
+.controls{margin-top:45px;width:565px}
+label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:25px;color:var(--soft);font-weight:530;line-height:1.35}
+output{font-size:35px;letter-spacing:-.025em;color:var(--gold);font-weight:630;white-space:nowrap}
+input[type=range]{display:block;cursor:pointer;width:100%;height:45px;-webkit-appearance:none;appearance:none;background:none;margin:8px 0 12px;accent-color:var(--gold)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--active),#5b7590 var(--active))}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:24px;width:24px;border-radius:50%;border:3px solid var(--gold);background:#16243e;margin-top:-9px;box-shadow:0 0 0 5px #ffcf7820}
+input[type=range]::-moz-range-track{height:6px;background:#5b7590}
+input[type=range]::-moz-range-progress{height:6px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{height:21px;width:21px;background:#16243e;border-radius:50%;border:3px solid var(--gold)}
+.actions button{flex:auto;padding:11px 13px}
+figure{margin:0;width:100%;font-size:26px;text-align:center;color:var(--soft);font-weight:500;line-height:1.3}
+svg{display:block;width:100%;height:auto}
+svg text{font-size:25px;font-weight:540;fill:var(--soft);text-anchor:middle}
+svg .live{font-size:30px;font-weight:630;fill:var(--gold)}
+.readout{font:42px Georgia,"Times New Roman",serif;line-height:1.3;color:var(--gold);margin-bottom:9px}
+figcaption{min-height:84px}
+footer{align-self:center;font-size:25px;color:#e0ebf6;font-weight:460;line-height:1.4}
+footer span{color:var(--gold)}
+#cover h1,#trial h1{font-size:72px}
+#cover figure .readout{font:560 34px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.02em}
+#cover figure figcaption{min-height:112px}
+#trial figure{--sign:var(--aqua)}
+#trial figure.failed{--sign:var(--red)}
+#trial figure .answer{color:var(--sign);font-size:43px;font-weight:670;letter-spacing:-.026em;line-height:1.28}
+#trial figure figcaption{min-height:98px}
+#trial .math{font-size:35px}
+#kind{margin-bottom:16px;font-size:25px;color:var(--sky)}
+#trial .controls{margin-top:38px}
+#period figure{margin-top:-13px}
+@media(max-width:900px) and (orientation:portrait), (max-width:650px) {
+ #stage{width:100%;height:auto;min-height:100dvh;padding:22px 5vw;display:block;zoom:1!important}
+ header{flex-wrap:wrap;gap:18px;font-size:16px}
+ nav{order:3;width:100%;justify-content:center;gap:8px}
+ nav button{font-size:16px;padding:9px 7px}
+ section{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
+ h1,#cover h1,#trial h1{font-size:clamp(30px,9.5vw,62px)}
+ p{font-size:clamp(18px,4.5vw,29px);margin-top:16px}
+ .controls,#trial .controls{width:100%;margin-top:21px}
+ label{font-size:17px;flex-wrap:wrap}output{font-size:24px}
+ .actions{flex-wrap:wrap;gap:6px}.actions button{padding:10px 5px;font-size:16px}
+ #period figure{margin:0}figure{max-width:600px;margin:0 auto;font-size:17px}
+ .readout,#cover figure .readout,#trial figure .answer,#trial .math{font-size:clamp(19px,5vw,32px)}
+ #kind{font-size:17px;margin-bottom:4px}
+ figcaption,#cover figure figcaption,#trial figure figcaption{min-height:0}
+ footer{font-size:17px;margin-top:24px;padding-top:18px;border-top:1px solid var(--edge)}
+}
+
+.all-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 34px;margin:18px 0 24px;text-align:left}
+.all-reads h3{font:650 17px/1.32 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:.5em 0 8px;letter-spacing:0}
+.all-reads ol{margin:0;padding:0 0 0 1.8em;font:17px/1.36 Charter,Georgia,serif}
+.all-reads li{margin:0;padding:0 0 0 .22em}
+.all-reads li::marker{font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#72521d}
+.all-reads a,#library a{display:inline-block;padding:.32em 0;color:#264f84;text-underline-offset:.19em;overflow-wrap:anywhere}
+.all-reads a:focus-visible,#library a:focus-visible,#library button:focus-visible{outline:3px solid #905811;outline-offset:2px}
+@media(max-width:760px){.all-reads{grid-template-columns:1fr;gap:8px}.all-reads a{padding:.55em 0}}
+
+#tocGo{font-size:inherit;padding:.34em .7em;margin-left:1em}
+#library{width:min(950px,94vw);max-height:88dvh;padding:0;background:#f8fafc;color:#192d4c;border:none;border-radius:9px;text-align:left}
+#library::backdrop{background:#06172cd9}
+#libTop{display:flex;gap:.5em;justify-content:space-between;align-items:center;position:sticky;top:0;padding:12px 3.5%;background:#192d4c;color:white;font-size:20px;font-weight:600}
+#libTop button{font-size:16px;padding:7px 12px}
+#libText{padding:20px 3.5% 10px;font:17px/1.42 Charter,Georgia,serif}
+#library aside{border-left:3px solid #a47623;background:#fcf3e4;padding:15px 19px}
+#library aside h3{margin:0;font:650 18px "Helvetica Neue",Helvetica,Arial,sans-serif}
+#library ul{padding-left:19px;margin:.5em 0 0}
+#library li{scroll-margin-top:86px}
+#library aside li+li{margin-top:.34em}
+#libLinks{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:650px){#tocGo{margin-left:8px;padding:7px;font-size:15px}#credit{display:none}#library{max-width:96vw;width:96vw}#libTop{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+<strong>G₂ geometry</strong>
+<nav aria-label="Experiments">
+<button type="button" id="periodTab" aria-controls="scale" aria-pressed="true">Period</button>
+<button type="button" id="coverTab" aria-controls="cover" aria-pressed="false">Intervals</button>
+<button type="button" id="trialTab" aria-controls="trial" aria-pressed="false">Trial bound</button>
+</nav>
+<div><span id="credit">Patrick Iben</span><button id="tocGo" aria-haspopup="dialog" aria-controls="library" type="button">Guide</button></div>
+</header>
+<main>
+<section id="scale" aria-labelledby="periodTitle">
+<div>
+<h1 id="periodTitle">How fast does<br>the <em>period</em> grow?</h1>
+<p>Use the sphere and the positive third tangent circle. Integrating the three-form gives <span class="math">π<i>a</i>²</span>.</p>
+<div class="controls">
+<label for="slider"><span>Sphere scale <i>a</i></span><output id="chosen" for="slider"></output></label>
+<input type="range" id="slider" min="200" max="600" value="200" step="1">
+<div class="actions">
+<button id="start" data-n="200">1/300</button>
+<button id="centre" data-n="300">1/200</button>
+<button id="end" data-n="600">1/100</button>
+</div>
+</div>
+</div>
+<figure>
+<svg viewBox="0 0 680 506" role="img" aria-labelledby="sphereDesc">
+<title id="sphereDesc">The background sphere grows with the scale. The dashed outline marks the largest size in the interval.</title>
+<defs>
+<radialGradient id="globe" cx="34%" cy="28%" r="74%"><stop stop-color="#2e7390"/><stop offset="1" stop-color="#132843"/></radialGradient>
+</defs>
+<circle cx="340" cy="251" r="223" fill="none" stroke="#92cfff" stroke-dasharray="5 9" opacity=".6" stroke-width="2"/>
+<g transform="translate(340 251) rotate(-18)">
+<g id="orb"><circle r="223" fill="url(#globe)" stroke="#82e8e0" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+<g id="wire"></g></g>
+</g>
+</svg>
+<figcaption aria-live="polite"><div class="readout">Period <span id="period"></span></div><span id="times"></span></figcaption>
+</figure>
+</section>
+<section id="cover" hidden aria-labelledby="coverTitle">
+<div>
+<h1 id="coverTitle">How do the<br><em>pieces</em> fit?</h1>
+<p>The proof covers the full range in 70 closed intervals. Neighbors share an endpoint.</p>
+<div class="controls">
+<label for="piece">Selected interval<output for="piece" id="which"></output></label>
+<input type="range" id="piece" min="1" max="70" value="1" step="1">
+<div class="actions">
+<button id="first">First</button><button id="prev">Previous</button><button id="next">Next</button><button id="last">Last</button>
+</div>
+</div>
+</div>
+<figure>
+<svg viewBox="0 0 680 415" role="img" aria-labelledby="piecesDesc">
+<title id="piecesDesc">Every division of the interval, with a magnified view of the selected group below.</title>
+<g id="plot"></g>
+</svg>
+<figcaption aria-live="polite"><div class="readout" id="bounds"></div><span id="subdiv"></span></figcaption>
+</figure>
+</section>
+<section id="trial" hidden aria-labelledby="trialTitle">
+<div>
+<h1 id="trialTitle">How much<br><em>room</em> is left?</h1>
+<p>In the last group of intervals, add the trial size to 52 times the point defect. The sum must stay below 500 millionths.</p>
+<div class="controls">
+<label for="dslider">Point defect in millionths<output for="dslider" id="defect"></output></label>
+<input type="range" id="dslider" min="8800" max="9200" value="8916" step="1">
+<div class="actions">
+<button id="restore" data-d="8916">Use 8.916</button>
+<button id="over" data-d="9100">Try 9.100</button>
+</div>
+</div>
+</div>
+<figure id="balance">
+<div id="kind"></div>
+<div class="math">28.9 + 52 × <span id="factor"></span> = <span id="cost"></span></div>
+<svg viewBox="0 0 680 299" role="img" aria-labelledby="testDesc">
+<title id="testDesc">Close-up of the trial sum in millionths. The strict threshold is 500.</title>
+<rect x="40" y="135" width="600" height="18" rx="9" fill="#50728c"/>
+<rect x="440" y="135" width="200" height="18" rx="9" fill="#9a6467"/>
+<path d="M440 84V203" stroke="#ffcf78" stroke-width="4" stroke-dasharray="7 5"/>
+<text x="440" y="62" class="live">Limit 500</text>
+<g id="ticks"></g>
+<path id="gap" stroke="var(--sign)" stroke-width="18"/>
+<circle id="dot" cy="144" r="14" stroke="#11233b" stroke-width="4" fill="var(--sign)"/>
+<text x="340" y="268">Trial sum in millionths</text>
+</svg>
+<figcaption aria-live="polite"><div class="answer" id="result"></div><span id="ruling"></span></figcaption>
+</figure>
+</section>
+</main>
+<footer>
+<div id="scaleNote">Path cutoff <span><i>a</i>/40 = <span id="cut"></span></span> &nbsp;·&nbsp; Triple the scale and the period grows ninefold.</div>
+<div id="coverNote" hidden>The analytic argument identifies the solutions at all <span>69 shared endpoints.</span></div>
+<div id="trialNote" hidden>Group I7 &nbsp;·&nbsp; The paper checks the two individual bounds and the nonlinear correction separately.</div>
+</footer>
+</div>
+<script>
+'use strict';
+const id=x=>document.getElementById(x);
+function layout(){
+ id('stage').style.zoom=Math.min(innerWidth/1536,innerHeight/864);
+}
+layout(); addEventListener('resize',layout);
+const tabs=[...document.querySelectorAll('nav button')];
+for(const tab of tabs)tab.onclick=()=>{
+ for(const option of tabs){
+  const target=option.getAttribute('aria-controls');
+  option.setAttribute('aria-pressed',tab===option);
+  id(target).hidden=id(target+'Note').hidden=tab!==option;
+ }
+};
+function setRange(input,words){
+ input.style.setProperty('--active',100*(input.value-input.min)/(input.max-input.min)+'%');
+ input.setAttribute('aria-valuetext',words);
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fraction(n,d,pi=false){
+ const g=gcd(n,d);
+ return (pi?(n===g?'':n/g)+'π':n/g)+'/'+d/g;
+}
+function make(group,tag,attrs,label){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const key in attrs)e.setAttribute(key,attrs[key]);
+ if(label!==undefined)e.textContent=label;
+ group.append(e);
+ return e;
+}
+// Orthographic image of a sphere with a tilted polar axis. Hide its rear graticule.
+const tilt=.325, sin=Math.sin,cos=Math.cos,pi=Math.PI;
+function wireline(points,main){
+ let path='',last=false;
+ for(const [x,y,z] of points){
+  const near=z*cos(tilt)-y*sin(tilt)>=-.001;
+  if(near)path+=(last?' L':' M')+(223*x).toFixed(3)+' '+(223*(y*cos(tilt)+z*sin(tilt))).toFixed(3);
+  last=near;
+ }
+ if(path)make(id('wire'),'path',{d:path,stroke:main?'#ffcf78':'#8ce8f1','stroke-width':main?3.8:1.4,'stroke-opacity':main?1:.56,'vector-effect':'non-scaling-stroke',fill:'none'});
+}
+for(let k=-9;k<=9;k++){
+ const b=k*pi/20;
+ const row=Array.from({length:361},(_,s)=>[cos(b)*cos(s*pi/180),sin(b),cos(b)*sin(s*pi/180)]);
+ wireline(row,k===0);
+}
+for(let k=0;k<32;k++){
+ const l=k*pi/16;
+ const row=Array.from({length:181},(_,s)=>[cos(l)*sin(s*pi/180),-cos(s*pi/180),sin(l)*sin(s*pi/180)]);
+ wireline(row,false);
+}
+function updateScale(){
+ const ctrl=id('slider'),n=Number(ctrl.value);
+ id('chosen').textContent=fraction(n,60000);
+ id('period').textContent=fraction(n*n,3600000000,true);
+ id('cut').textContent=fraction(n,2400000);
+ id('orb').setAttribute('transform','scale('+n/600+')');
+ id('times').textContent=(n/200)+'× the initial scale  ·  '+n*n/40000+'× the initial period';
+ setRange(ctrl,id('chosen').textContent);
+ for(const button of document.querySelectorAll('[data-n]'))button.setAttribute('aria-pressed',Number(button.dataset.n)===n);
+}
+id('slider').oninput=updateScale;
+for(const button of document.querySelectorAll('[data-n]'))button.onclick=()=>{id('slider').value=button.dataset.n;updateScale()};
+updateScale();
+// Use the paper's equal subdivisions. Only the seventh original piece of I6 is subdivided further.
+const denominators=[300,260,225,195,170,148,130,114,100];
+const edges=denominators.map(d=>1/d);
+const groups=edges.slice(0,-1).map((_,g)=>{
+ const ticks=Array.from({length:g<4?2:17},(_,i)=>i*(g<4?64:4));
+ if(g===6)ticks.splice(7,0,25,26);
+ return ticks;
+});
+const list=groups.flatMap((ticks,g)=>ticks.slice(1).map((right,i)=>({g,i,left:ticks[i],right})));
+const endpoint=(g,k)=>fraction((64-k)*denominators[g+1]+k*denominators[g],64*denominators[g]*denominators[g+1]);
+function updateCover(){
+ const ctrl=id('piece'),number=Number(ctrl.value);
+ const {g,i,left,right}=list[number-1];
+ const plot=id('plot');plot.replaceChildren();
+ const text=(x,y,label,live=false)=>make(plot,'text',{x,y,class:live?'live':''},label);
+ const line=(x1,y1,x2,y2,stroke,width=2)=>make(plot,'line',{x1,y1,x2,y2,stroke,'stroke-width':width});
+ const rect=(x,y,width,height,fill)=>make(plot,'rect',{x,y,width,height,fill});
+ const map=q=>44+592*(q-edges[0])/(edges.at(-1)-edges[0]);
+ const zoom=t=>44+t*592/64;
+ const selectedStart=map(edges[g]),selectedEnd=map(edges[g+1]);
+ text(340,36,'All eight groups');
+ for(let j=0;j<8;j++){
+  const start=map(edges[j]),end=map(edges[j+1]);
+  rect(start,90,end-start,29,j===g?'#ffcf78':j%2?'#6faccf':'#5090ad');
+  line(start,88,start,121,'#13283e');
+  text((start+end)/2,77,'I'+j,j===g);
+ }
+ text(77,36,'1/300');text(603,36,'1/100');
+ const lower=260;
+ make(plot,'path',{d:'M'+selectedStart+' 121 L44 '+lower+' H636 L'+selectedEnd+' 121Z',fill:'#ffcf7810'});
+ line(selectedStart,121,44,lower,'#ffcf788a');line(selectedEnd,121,636,lower,'#ffcf788a');
+ rect(44,lower,592,35,'#5283a8');
+ for(const tick of groups[g])line(zoom(tick),lower-4,zoom(tick),lower+39,'#14253c',2.6);
+ rect(zoom(left),lower,zoom(right)-zoom(left),35,'#ffcf78');
+ for(const tick of [left,right])make(plot,'circle',{cx:zoom(tick),cy:lower+17.5,r:4,fill:'#fffbef'});
+ text(70,338,endpoint(g,0));text(610,338,endpoint(g,64));
+ text(340,389,'Group I'+g+'  ·  '+(groups[g].length===2?'one interval':(groups[g].length-1)+' intervals'),true);
+ id('which').textContent=number+' of 70';setRange(ctrl,id('which').textContent);
+ id('bounds').textContent=endpoint(g,left)+' ≤ a ≤ '+endpoint(g,right);
+ id('subdiv').textContent=g===6?'Two extra cuts divide the seventh piece into three.':'Both endpoints belong to the selected interval.';
+ id('first').disabled=id('prev').disabled=number===1;
+ id('last').disabled=id('next').disabled=number===70;
+}
+id('piece').oninput=updateCover;
+for(const [name,change] of Object.entries({first:-70,prev:-1,next:1,last:70}))id(name).onclick=()=>{id('piece').value=Number(id('piece').value)+change;updateCover()};
+updateCover();
+for(let n=480;n<=510;n+=5){
+ const x=40+20*(n-480);
+ make(id('ticks'),'path',{d:'M'+x+' 160v13',stroke:'#a8c7e4','stroke-width':2});
+ if(n!==500)make(id('ticks'),'text',{x,y:206},n);
+}
+// Inputs and arithmetic are in thousandths of a millionth. Only the display uses decimals.
+function updateTest(){
+ const ctrl=id('dslider'),d=Number(ctrl.value);
+ const total=28900+52*d,spare=500000-total;
+ const x=40+(total-480000)/50;
+ const amount=(Math.abs(spare)/1000).toFixed(3);
+ id('defect').textContent=id('factor').textContent=(d/1000).toFixed(3);
+ id('cost').textContent=(total/1000).toFixed(3);
+ id('dot').setAttribute('cx',x);
+ id('gap').setAttribute('d','M440 144H'+x);
+ id('kind').textContent=d===8916?'Bounds from the paper · I7':'Hypothetical input';
+ id('balance').classList.toggle('failed',spare<=0);
+ id('result').textContent=spare>0?amount+' below the limit':spare<0?amount+' over the limit':'Exactly at the limit';
+ id('ruling').textContent=spare>0?'The strict trial test passes.':'This estimate alone cannot establish the bound.';
+ setRange(ctrl,id('defect').textContent+' millionths');
+ for(const button of document.querySelectorAll('[data-d]'))button.setAttribute('aria-pressed',Number(button.dataset.d)===d);
+}
+id('dslider').oninput=updateTest;
+for(const button of document.querySelectorAll('[data-d]'))button.onclick=()=>{id('dslider').value=button.dataset.d;updateTest()};
+updateTest();
+</script>
+<dialog aria-labelledby="libTitle" id="library"><div id="libTop"><span id="libTitle">Reading guide</span><button id="libClose" type="button" autofocus>Close</button></div><div id="libText"><aside><h3>What the result leaves open</h3><ul><li>The period distinguishes classes in the fixed marking. Changing the marking is a different question.</li><li>Uniqueness requires the same trial and gauge, an invariant primitive, and the stated point neighborhood.</li><li>The interval need not be maximal. Local extension does not give the same numerical bounds farther away.</li><li>The arithmetic proof uses supplied constants. The geometry and the physical estimates require separate arguments.</li><li>The two operating systems used the same hardware. Their agreement alone cannot establish the mathematical estimates.</li></ul></aside><div id="libLinks"><a id="homeLink" href="START_HERE.html">All resources</a><a id="chartLink" href="Marked_G2_Study_Guide.pdf#page=17">The heat calculation, page 17</a></div><div class="all-reads"><div><h3>Lesson 1. The period fixes the scale</h3><ol start="1"><li><a id="ref1" href="Marked_G2_Interactive_Lab.html#text1">One space for many scales</a></li><li><a id="ref2" href="Marked_G2_Interactive_Lab.html#text2">Choose the period first</a></li><li><a id="ref3" href="Marked_G2_Interactive_Lab.html#text3">Measure both size and change</a></li><li><a id="ref4" href="Marked_G2_Interactive_Lab.html#text4">What a corrected field must do</a></li><li><a id="ref5" href="Marked_G2_Interactive_Lab.html#text5">A straight line of classes</a></li></ol></div><div><h3>Lesson 2. How to replace a singular torus</h3><ol start="6"><li><a id="ref6" href="Marked_G2_Interactive_Lab.html#text6">Count the pieces before filling</a></li><li><a id="ref7" href="Marked_G2_Interactive_Lab.html#text7">Read the signs in a local frame</a></li><li><a id="ref8" href="Marked_G2_Interactive_Lab.html#text8">Follow the sphere through the change of size</a></li><li><a id="ref9" href="Marked_G2_Interactive_Lab.html#text9">Match the period and the two edges</a></li><li><a id="ref10" href="Marked_G2_Interactive_Lab.html#text10">Which directions survive the symmetries?</a></li></ol></div><div><h3>Lesson 3. An equation with positive energy</h3><ol start="11"><li><a id="ref11" href="Marked_G2_Interactive_Lab.html#text11">Choose a primitive for the correction</a></li><li><a id="ref12" href="Marked_G2_Interactive_Lab.html#text12">Turn the linear equation into energy</a></li><li><a id="ref13" href="Marked_G2_Interactive_Lab.html#text13">Keep the least energy positive</a></li><li><a id="ref14" href="Marked_G2_Interactive_Lab.html#text14">Transfer the estimate to the real metric</a></li><li><a id="ref15" href="Marked_G2_Interactive_Lab.html#text15">Control the curved part of the equation</a></li><li><a id="ref16" href="Marked_G2_Interactive_Lab.html#text16">Translate a field error into a distance bound</a></li></ol></div><div><h3>Lesson 4. The first response and the radial trial</h3><ol start="17"><li><a id="ref17" href="Marked_G2_Interactive_Lab.html#text17">Separate the first response from the remainder</a></li><li><a id="ref18" href="Marked_G2_Interactive_Lab.html#text18">Build a trial that ends at a finite radius</a></li><li><a id="ref19" href="Marked_G2_Interactive_Lab.html#text19">Add the signed contributions before measuring</a></li></ol></div><div><h3>Lesson 5. A smooth change of trial</h3><ol start="20"><li><a id="ref20" href="Marked_G2_Interactive_Lab.html#text20">Carry selected waves through the core</a></li><li><a id="ref21" href="Marked_G2_Interactive_Lab.html#text21">How much does mixing cost?</a></li><li><a id="ref22" href="Marked_G2_Interactive_Lab.html#text22">Join the two changes of prescription</a></li></ol></div><div><h3>Lesson 6. What the source tells the inverse</h3><ol start="23"><li><a id="ref23" href="Marked_G2_Interactive_Lab.html#text23">Three responses to three questions</a></li><li><a id="ref24" href="Marked_G2_Interactive_Lab.html#text24">Read the strict trial table</a></li><li><a id="ref25" href="Marked_G2_Interactive_Lab.html#text25">Recover the load in the right units</a></li><li><a id="ref26" href="Marked_G2_Interactive_Lab.html#text26">Recover a mixed derivative from its partner</a></li><li><a id="ref27" href="Marked_G2_Interactive_Lab.html#text27">How a boundary controls an annulus</a></li><li><a id="ref28" href="Marked_G2_Interactive_Lab.html#text28">Use radial bounds where they apply</a></li></ol></div><div><h3>Lesson 7. Which error belongs to the integral?</h3><ol start="29"><li><a id="ref29" href="Marked_G2_Interactive_Lab.html#text29">Check the source before using a matrix</a></li><li><a id="ref30" href="Marked_G2_Interactive_Lab.html#text30">Match the equations near a sphere</a></li><li><a id="ref31" href="Marked_G2_Interactive_Lab.html#text31">Estimate all angles at one tangent point</a></li><li><a id="ref32" href="Marked_G2_Interactive_Lab.html#text32">Count time panels without losing units</a></li><li><a id="ref33" href="Marked_G2_Interactive_Lab.html#text33">Keep one trial for both estimates</a></li><li><a id="ref34" href="Marked_G2_Interactive_Lab.html#text34">Continue past the final heat panel</a></li><li><a id="ref35" href="Marked_G2_Interactive_Lab.html#text35">Where cancellation is allowed</a></li></ol></div><div><h3>Lesson 8. Why the update converges</h3><ol start="36"><li><a id="ref36" href="Marked_G2_Interactive_Lab.html#text36">Scale the change of the starting form</a></li><li><a id="ref37" href="Marked_G2_Interactive_Lab.html#text37">Integrate a changing slope</a></li><li><a id="ref38" href="Marked_G2_Interactive_Lab.html#text38">Make sure the next step stays inside</a></li><li><a id="ref39" href="Marked_G2_Interactive_Lab.html#text39">Use one test for an image and another for differences</a></li></ol></div><div><h3>Lesson 9. From a fixed point to a smooth family</h3><ol start="40"><li><a id="ref40" href="Marked_G2_Interactive_Lab.html#text40">Pass from repeated updates to a solution</a></li><li><a id="ref41" href="Marked_G2_Interactive_Lab.html#text41">Why the solutions agree at every join</a></li><li><a id="ref42" href="Marked_G2_Interactive_Lab.html#text42">Get derivatives from the equation</a></li><li><a id="ref43" href="Marked_G2_Interactive_Lab.html#text43">Keep the solution smooth as the size varies</a></li><li><a id="ref44" href="Marked_G2_Interactive_Lab.html#text44">Return to the geometric equation</a></li></ol></div><div><h3>Lesson 10. How to check the computation</h3><ol start="45"><li><a id="ref45" href="Marked_G2_Interactive_Lab.html#text45">What can be reconstructed from saved coefficients?</a></li><li><a id="ref46" href="Marked_G2_Interactive_Lab.html#text46">What the computer verifies</a></li><li><a id="ref47" href="Marked_G2_Interactive_Lab.html#text47">What the distance estimate licenses</a></li><li><a id="ref48" href="Marked_G2_Interactive_Lab.html#text48">Follow every closed interval in order</a></li></ol></div></div></div></dialog>
+<script>
+document.getElementById('tocGo').onclick=()=>document.getElementById('library').showModal();
+document.getElementById('libClose').onclick=()=>document.getElementById('library').close();
+</script>
+</body>
+</html>
