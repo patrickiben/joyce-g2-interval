@@ -2,13 +2,19 @@
 
 **Patrick Iben** · Independent Researcher
 
-Can one prescribe a period and obtain a torsion-free G₂ structure realizing it? On a fixed marked Joyce resolution, the paper constructs a smooth family with full G₂ holonomy for every real scale from 1/300 to 1/100, inclusive. The period on the marked exceptional sphere times the positively oriented third tangent circle is πa². It ranges from π/90000 to π/10000.
+**Choose any period between π/90,000 and π/10,000, including the endpoints.** Can you build a seven-dimensional geometry that realizes exactly that value? This paper constructs a smooth family of torsion-free G₂ structures on one marked Joyce resolution. The metrics have full G₂ holonomy at **every real scale from 1/300 to 1/100**.
+
+A period measures the integral of the G₂ three-form over a chosen cycle. Here the cycle is the marked exceptional sphere times the positively oriented third tangent circle. Its period is **p = πa²**. Tripling the scale gives a ninefold change in the period. Different periods distinguish different cohomology classes on the marked space.
 
 **[Watch the YouTube tutorial · 15:27](https://youtu.be/aqZXUMOGEQg)** · [Paper and verification files](https://doi.org/10.5281/zenodo.25308285) · [One-page reference (PDF)](education/Marked_G2_One_Page.pdf)
 
 **[Start the lesson](https://patrickiben.github.io/joyce-g2-interval/education/Lesson.html)** · [Browse all materials](https://patrickiben.github.io/joyce-g2-interval/education/START_HERE.html) · [Interactive lab](https://patrickiben.github.io/joyce-g2-interval/education/Marked_G2_Interactive_Lab.html)
 
-Try doubling the initial scale. Then find the scale that gives the midpoint of the period interval. Why do the two answers differ? The lesson also lets you examine all 70 closed subintervals and test the strict inequality in the final group.
+## How the proof covers a continuum
+
+The computer-assisted argument covers the entire range with **70 closed subintervals**. Bounds must hold throughout each piece and the pieces must meet at all **69 joins**. The lesson lets you inspect that coverage and test the strict inequality in the final group.
+
+**Try it in the lab.** Double the initial scale, then find the scale that gives the midpoint of the period interval. Why do those choices give different answers?
 
 ## Reading the proof
 
