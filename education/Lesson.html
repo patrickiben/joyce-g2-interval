@@ -56,11 +56,11 @@ footer span{color:var(--gold)}
 #kind{margin-bottom:16px;font-size:25px;color:var(--sky)}
 #trial .controls{margin-top:38px}
 #period figure{margin-top:-13px}
-@media(max-width:900px) and (orientation:portrait), (max-width:650px) {
+@media(max-width:900px), (max-height:590px) {
  #stage{width:100%;height:auto;min-height:100dvh;padding:22px 5vw;display:block;zoom:1!important}
  header{flex-wrap:wrap;gap:18px;font-size:16px}
- nav{order:3;width:100%;justify-content:center;gap:8px}
- nav button{font-size:16px;padding:9px 7px}
+ nav{order:3;width:100%;justify-content:center;gap:8px;flex-wrap:wrap}
+ nav button{font-size:16px;padding:9px 7px;min-height:44px}
  section{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
  h1,#cover h1,#trial h1{font-size:clamp(30px,9.5vw,62px)}
  p{font-size:clamp(18px,4.5vw,29px);margin-top:16px}
@@ -271,33 +271,43 @@ const groups=edges.slice(0,-1).map((_,g)=>{
 });
 const list=groups.flatMap((ticks,g)=>ticks.slice(1).map((right,i)=>({g,i,left:ticks[i],right})));
 const endpoint=(g,k)=>fraction((64-k)*denominators[g+1]+k*denominators[g],64*denominators[g]*denominators[g+1]);
+let coverView;
 function updateCover(){
  const ctrl=id('piece'),number=Number(ctrl.value);
  const {g,i,left,right}=list[number-1];
- const plot=id('plot');plot.replaceChildren();
- const text=(x,y,label,live=false)=>make(plot,'text',{x,y,class:live?'live':''},label);
- const line=(x1,y1,x2,y2,stroke,width=2)=>make(plot,'line',{x1,y1,x2,y2,stroke,'stroke-width':width});
- const rect=(x,y,width,height,fill)=>make(plot,'rect',{x,y,width,height,fill});
- const map=q=>44+592*(q-edges[0])/(edges.at(-1)-edges[0]);
  const zoom=t=>44+t*592/64;
- const selectedStart=map(edges[g]),selectedEnd=map(edges[g+1]);
- text(340,36,'All eight groups');
- for(let j=0;j<8;j++){
-  const start=map(edges[j]),end=map(edges[j+1]);
-  rect(start,90,end-start,29,j===g?'#ffcf78':j%2?'#6faccf':'#5090ad');
-  line(start,88,start,121,'#13283e');
-  text((start+end)/2,77,'I'+j,j===g);
+ // The subdivision and labels stay fixed inside a group.
+ if(coverView?.group===g){
+   coverView.band.setAttribute('x',zoom(left));
+   coverView.band.setAttribute('width',zoom(right)-zoom(left));
+   coverView.handles[0].setAttribute('cx',zoom(left));
+   coverView.handles[1].setAttribute('cx',zoom(right));
+ }else{
+   const plot=id('plot');plot.replaceChildren();
+   const text=(x,y,label,live=false)=>make(plot,'text',{x,y,class:live?'live':''},label);
+   const line=(x1,y1,x2,y2,stroke,width=2)=>make(plot,'line',{x1,y1,x2,y2,stroke,'stroke-width':width});
+   const rect=(x,y,width,height,fill)=>make(plot,'rect',{x,y,width,height,fill});
+   const map=q=>44+592*(q-edges[0])/(edges.at(-1)-edges[0]);
+   const selectedStart=map(edges[g]),selectedEnd=map(edges[g+1]);
+   text(340,36,'All eight groups');
+   for(let j=0;j<8;j++){
+    const start=map(edges[j]),end=map(edges[j+1]);
+    rect(start,90,end-start,29,j===g?'#ffcf78':j%2?'#6faccf':'#5090ad');
+    line(start,88,start,121,'#13283e');
+    text((start+end)/2,77,'I'+j,j===g);
+   }
+   text(77,36,'1/300');text(603,36,'1/100');
+   const lower=260;
+   make(plot,'path',{d:'M'+selectedStart+' 121 L44 '+lower+' H636 L'+selectedEnd+' 121Z',fill:'#ffcf7810'});
+   line(selectedStart,121,44,lower,'#ffcf788a');line(selectedEnd,121,636,lower,'#ffcf788a');
+   rect(44,lower,592,35,'#5283a8');
+   for(const tick of groups[g])line(zoom(tick),lower-4,zoom(tick),lower+39,'#14253c',2.6);
+   const band=rect(zoom(left),lower,zoom(right)-zoom(left),35,'#ffcf78');
+   const handles=[left,right].map(tick=>make(plot,'circle',{cx:zoom(tick),cy:lower+17.5,r:4,fill:'#fffbef'}));
+   text(70,338,endpoint(g,0));text(610,338,endpoint(g,64));
+   text(340,389,'Group I'+g+'  ·  '+(groups[g].length===2?'one interval':(groups[g].length-1)+' intervals'),true);
+   coverView={group:g,band,handles};
  }
- text(77,36,'1/300');text(603,36,'1/100');
- const lower=260;
- make(plot,'path',{d:'M'+selectedStart+' 121 L44 '+lower+' H636 L'+selectedEnd+' 121Z',fill:'#ffcf7810'});
- line(selectedStart,121,44,lower,'#ffcf788a');line(selectedEnd,121,636,lower,'#ffcf788a');
- rect(44,lower,592,35,'#5283a8');
- for(const tick of groups[g])line(zoom(tick),lower-4,zoom(tick),lower+39,'#14253c',2.6);
- rect(zoom(left),lower,zoom(right)-zoom(left),35,'#ffcf78');
- for(const tick of [left,right])make(plot,'circle',{cx:zoom(tick),cy:lower+17.5,r:4,fill:'#fffbef'});
- text(70,338,endpoint(g,0));text(610,338,endpoint(g,64));
- text(340,389,'Group I'+g+'  ·  '+(groups[g].length===2?'one interval':(groups[g].length-1)+' intervals'),true);
  id('which').textContent=number+' of 70';setRange(ctrl,id('which').textContent);
  id('bounds').textContent=endpoint(g,left)+' ≤ a ≤ '+endpoint(g,right);
  id('subdiv').textContent=g===6?'Two extra cuts divide the seventh piece into three.':'Both endpoints belong to the selected interval.';
